@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Information Management System</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons in the dashboard -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom font import from Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom style for active sidebar link */
+        .admin-sidebar-link.active {
+            background-color: #e6ffee; /* A light green */
+            color: #166534; /* A dark green text */
+            font-weight: 600;
+        }
+        /* Style for the progress bars in visualizations - KEPT FOR REFERENCE IF NEEDED ELSEWHERE */
+        .progress-bar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem; /* Spacing between bars */
+        }
+        .progress-bar-label {
+            width: 120px; /* Fixed width for labels */
+            flex-shrink: 0;
+            font-size: 0.875rem; /* text-sm */
+            color: #4b5563; /* text-gray-700 */
+            margin-right: 0.5rem;
+            text-align: right;
+        }
+        .progress-bar-wrapper {
+            flex-grow: 1;
+            background-color: #e5e7eb; /* bg-gray-200 */
+            border-radius: 9999px; /* rounded-full */
+            height: 1.5rem; /* h-6 */
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .progress-bar-fill {
+            background-color: #3b82f6; /* bg-blue-500 */
+            height: 100%;
+            border-radius: 9999px; /* rounded-full */
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Align text to the right inside the bar */
+            padding-right: 0.5rem;
+            color: white;
+            font-weight: 600; /* font-semibold */
+            font-size: 0.875rem; /* text-sm */
+            transition: width 0.5s ease-in-out; /* Smooth transition for width changes */
+        }
+        .progress-bar-percentage {
+            font-size: 0.875rem; /* text-sm */
+            color: #4b5563; /* text-gray-700 */
+            margin-left: 0.5rem;
+            width: 50px; /* Fixed width for percentage display */
+            flex-shrink: 0;
+        }
+        /* Custom styles for table borders */
+        table {
+            border-collapse: collapse; /* Crucial for clean borders */
+            width: 100%; /* Ensure tables take full width */
+        }
+        th, td {
+            border: 1px solid #d1d5db; /* A light gray border */
+        }
+
+        /* Styles for Background Images on Login Page and Main Content */
+        #login-form, #main-content {
+            position: relative; /* Needed for absolute positioning of image background */
+            overflow: hidden; /* Hide image overflow */
+            background-color: rgba(255, 255, 255, 0.9); /* Slightly transparent white background for form content */
+            z-index: 1; /* Ensure form content is above image */
+        }
+
+        .image-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1; /* Place behind other content */
+        }
+
+        .image-background img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Cover the entire area */
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0; /* Start hidden for fade effect */
+            transition: opacity 1.5s ease-in-out; /* Smooth fade transition */
+        }
+
+        .image-background img.active {
+            opacity: 1; /* Make active image visible */
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4); /* Semi-transparent dark overlay */
+            z-index: 0; /* Between image and form content */
+        }
+
+        /* Ensure form content is on top of the overlay */
+        #login-form > div, #login-form > h2, #login-form > form, #login-form > .mt-6,
+        #main-content > div, #main-content > h2, #main-content > .grid {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header Section -->
+    <!-- The header uses a custom green background color and a shadow for depth. -->
+    <header id="header" class="bg-[#38a169] text-white p-4 shadow-lg">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+            <!-- System Title -->
+            <h1 class="text-xl md:text-2xl font-bold">CROP SOLUTIONS INFORMATION MANAGEMNET SYSTEMS</h1>
+            <!-- Navigation Links -->
+            <nav>
+                <ul class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-8 text-sm md:text-base font-semibold">
+                    <li><a href="#" class="hover:text-gray-200 transition duration-300" aria-label="Go to Home page" onclick="showMainContent()">HOME</a></li>
+                    <li><a href="#" class="hover:text-gray-200 transition duration-300" aria-label="View current projects" onclick="showProjectsTable()">VIEW PROJECTS</a></li>
+                    <li><a href="#" class="hover:text-gray-200 transition duration-300" aria-label="View Milestones" onclick="showMilestonesPublicView()">MILESTONES</a></li>
+                    <li><a href="#" class="hover:text-gray-200 transition duration-300" aria-label="Log in to your account" onclick="showLoginForm()">LOGIN</a></li>
+                    <li><a href="#" class="hover:text-gray-200 transition duration-300" aria-label="Register for a new account" onclick="showRegistrationForm()">REGISTER</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-container" class="flex-grow container mx-auto p-4 md:p-8 flex items-center justify-center">
+        <!-- Main content container (Initially hidden) -->
+        <div id="main-content" class="hidden p-6 md:p-12 rounded-2xl shadow-xl w-full max-w-5xl">
+            <!-- Image Background -->
+            <div class="image-background">
+                <!-- Images will be dynamically loaded here by JavaScript -->
+            </div>
+            <div class="image-overlay"></div>
+
+            <!-- Logo and system description -->
+            <div class="flex flex-col items-center justify-center text-center mb-10">
+                <!-- Circular green logo container with custom branding -->
+                <div class="w-36 h-36 md:w-48 md:h-48 rounded-full bg-green-500 flex items-center justify-center p-4 shadow-lg mb-4">
+                    <div class="text-white font-bold text-lg md:text-2xl leading-none">
+                        <span class="block">CSIMS</span>
+                        <span class="block text-sm md:text-base mt-1 font-normal">CROP SOLUTIONS INFORMATION MANAGEMNET SYSTEMS</span>
+                    </div>
+                </div>
+                <!-- System subtitle -->
+                <h2 class="text-xl md:text-2xl font-semibold text-gray-700 mt-4">CROP SOLUTIONS INFORMATION MANAGEMNET SYSTEMS</h2>
+            </div>
+            
+            <!-- Icon Grid -->
+            <!-- Grid layout for the service icons, responsive across different screen sizes. -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 md:gap-10 mt-8">
+                <!-- Icon 1: Document Search -->
+                <a href="#" class="flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/12569A/FFFFFF?text=Search" alt="Document Search Icon" title="Document Search Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Document Search</span>
+                </a>
+                <!-- Icon 2: Laboratory Data -->
+                <a href="#" class="flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/800080/FFFFFF?text=Lab" alt="Laboratory Data Icon" title="Laboratory Data Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Laboratory Data</span>
+                </a>
+                <!-- Icon 3: Plant Growth -->
+                <a href="#" class="flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/38A169/FFFFFF?text=Plant" alt="Plant Growth Icon" title="Crop Research Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Crop Research</span>
+                </a>
+                <!-- Icon 4: Livestock -->
+                <a href="#" class="flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/CA8A04/FFFFFF?text=Animal" alt="Livestock Icon" title="Animal Husbandry Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Animal Husbandry</span>
+                </a>
+                <!-- Icon 5: Weather and environment -->
+                <a href="#" class="flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/0891B2/FFFFFF?text=Weather" alt="Weather and Environment Icon" title="Environmental Studies Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Environmental Studies</span>
+                </a>
+                <!-- Icon 6: Scale -->
+                <a href="#" class="flex flex-col items-center justify-center p-4 rounded-xl hover:bg-gray-100 transition duration-300 hover:scale-105 transform">
+                    <img src="https://placehold.co/100x100/4B5563/FFFFFF?text=Market" alt="Market and economics icon" title="Market & Economics Icon" class="w-16 h-16 mb-2 rounded-full">
+                    <span class="text-sm font-medium text-gray-600">Market & Economics</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Login Form Container (Initially hidden) -->
+        <div id="login-form" class="hidden p-6 md:p-12 rounded-2xl shadow-xl w-full max-w-md">
+            <!-- Image Background -->
+            <div class="image-background">
+                <!-- Images will be dynamically loaded here by JavaScript -->
+            </div>
+            <div class="image-overlay"></div>
+
+            <!-- CSIMS Logo -->
+            <div class="flex justify-center mb-8">
+                <div class="w-24 h-24 rounded-full bg-green-500 flex items-center justify-center p-4 shadow-lg">
+                    <div class="text-white font-bold text-base leading-none">
+                        <span class="block">CSIMS</span>
+                        <span class="block text-xs mt-1 font-normal">CROP SOLUTIONS INFORMATION MANAGEMNET SYSTEMS</span>
+                    </div>
+                </div>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-6">LOG IN</h2>
+            
+            <form class="space-y-6" onsubmit="handleLogin(event)">
+                <!-- Login Error Message (Initially hidden) -->
+                <div id="login-error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md mb-4" role="alert">
+                    <strong class="font-bold">Error!</strong>
+                    <span class="block sm:inline" id="login-error-text">Incorrect username or password.</span>
+                </div>
+
+                <!-- Username Input -->
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">User name</label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <input type="text" name="username" id="username" placeholder="Your username" class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                            <!-- User icon SVG -->
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Your password</label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <input type="password" name="password" id="password" placeholder="********" class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M14.243 5.757a6 6 0 10-8.486 8.486A6 6 0 0014.243 5.757zm-1.884 1.884a4 4 0 11-5.657 5.657 4 4 0 015.657-5.657z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remember me checkbox -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                            Keep me logged in
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Login button -->
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#38a169] hover:bg-[#2f855a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#38a169]">
+                        LOGIN
+                    </button>
+                </div>
+            </form>
+
+            <!-- Register link -->
+            <div class="mt-6 text-center text-sm">
+                <p>Not a member yet? <a href="#" class="font-medium text-[#38a169] hover:text-[#2f855a]" onclick="showRegistrationForm()">REGISTER - Sign Up</a></p>
+            </div>
+        </div>
+
+        <!-- Registration Form Container (Initially hidden) -->
+        <div id="registration-form" class="hidden bg-white p-6 md:p-12 rounded-2xl shadow-xl w-full max-w-md">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-6">Registration form</h2>
+            <form class="space-y-4" onsubmit="handleRegistration(event)">
+                <!-- First Name Input -->
+                <div>
+                    <label for="first-name" class="block text-sm font-medium text-gray-700">First Name</label>
+                    <div class="mt-1">
+                        <input type="text" name="first-name" id="first-name" placeholder="Enter First Name..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Other Names Input -->
+                <div>
+                    <label for="other-names" class="block text-sm font-medium text-gray-700">Other Names</label>
+                    <div class="mt-1">
+                        <input type="text" name="other-names" id="other-names" placeholder="Enter Other Name..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Email Input -->
+                <div>
+                    <label for="reg-email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <div class="mt-1">
+                        <input type="email" name="reg-email" id="reg-email" placeholder="Enter email..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Phone Number Input -->
+                <div>
+                    <label for="phone-number" class="block text-sm font-medium text-gray-700">Phone number</label>
+                    <div class="mt-1">
+                        <input type="tel" name="phone-number" id="phone-number" placeholder="Enter Phone Number..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Password Input -->
+                <div>
+                    <label for="reg-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <div class="mt-1">
+                        <input type="password" name="reg-password" id="reg-password" placeholder="Enter Password..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Confirm Password Input -->
+                <div>
+                    <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                    <div class="mt-1">
+                        <input type="password" name="confirm-password" id="confirm-password" placeholder="Enter Password..." class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-3 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                    </div>
+                </div>
+                <!-- Usertype Select -->
+                <div>
+                    <label for="usertype" class="block text-sm font-medium text-gray-700">Usertype</label>
+                    <div class="mt-1">
+                        <select id="usertype" name="usertype" class="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 focus:border-green-500 focus:ring-green-500 sm:text-sm">
+                            <option value="">-- Select a Usertype --</option>
+                            <option value="student">Student</option>
+                            <option value="staff">Staff</option>
+                            <option value="researcher">Researcher</option>
+                            <option value="farmer">Farmer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#38a169] hover:bg-[#2f855a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#38a169]">
+                        SUBMIT
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Projects Table Container (Initially hidden) -->
+        <div id="projects-table" class="hidden bg-white p-6 md:p-12 rounded-2xl shadow-xl w-full max-w-7xl">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+                <div class="flex items-center space-x-2 mb-4 sm:mb-0">
+                    <label for="show-entries" class="text-sm font-medium text-gray-700">Show</label>
+                    <select id="show-entries" class="rounded-md border-gray-300 py-1 pl-2 pr-8 text-sm focus:border-green-500 focus:ring-green-500">
+                        <option>10</option>
+                        <option>25</option>
+                        <option>50</option>
+                        <option>100</option>
+                    </select>
+                    <span class="text-sm font-medium text-gray-700">entries</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label for="search" class="text-sm font-medium text-gray-700">Search:</label>
+                    <input type="text" id="search" placeholder="" class="rounded-md border-gray-300 py-1 px-3 text-sm focus:border-green-500 focus:ring-green-500">
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                    <thead class="bg-[#38a169] text-white">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Project title</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Faculty</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Partners</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Collaborators</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Grant amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Location</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">Expected outputs</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider border border-gray-300">More info</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projects-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Projects will be loaded here from the database -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Public Milestones View Container (NEW) -->
+        <div id="milestones-public-view" class="hidden bg-white p-6 md:p-12 rounded-2xl shadow-xl w-full max-w-5xl">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-8">Farmer Data Milestones</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1: Total Farmers -->
+                <div class="bg-blue-800 text-white p-6 rounded-xl shadow-md">
+                    <h4 class="text-lg font-semibold mb-2">Total Farmers</h4>
+                    <p class="text-5xl font-bold" id="total-farmers-count-public">0</p>
+                </div>
+                <!-- Card 2: Male/Female Ratio -->
+                <div class="bg-red-700 text-white p-6 rounded-xl shadow-md">
+                    <h4 class="text-lg font-semibold mb-2">Male:Female Ratio</h4>
+                    <p class="text-5xl font-bold" id="male-female-ratio-public">0:0</p>
+                </div>
+                <!-- Card 3: Farmer Groups Distribution (Dynamic) -->
+                <div class="bg-indigo-700 text-white p-6 rounded-xl shadow-md flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-2">Farmer Groups Distribution</h4>
+                        <p class="text-5xl font-bold" id="public-group-name">N/A</p>
+                        <p class="text-xl font-medium" id="public-group-percentage">0% (0)</p>
+                    </div>
+                    <div class="flex justify-center space-x-2 text-white text-3xl mt-4">
+                        <i class="fa-solid fa-chevron-left cursor-pointer" onclick="navigatePublicGroup(-1)"></i>
+                        <i class="fa-solid fa-chevron-right cursor-pointer" onclick="navigatePublicGroup(1)"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Section for Public Milestones -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 md:col-span-2">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Total Farmer Growth Curve</h3>
+                    <div class="relative h-96">
+                        <canvas id="total-farmer-curve-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Age Distribution</h3>
+                    <div class="relative h-64">
+                        <canvas id="public-age-distribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Gender Distribution</h3>
+                    <div class="relative h-64">
+                        <canvas id="public-gender-distribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Farmers by County</h3>
+                    <div class="relative h-64">
+                        <canvas id="public-farmers-by-county-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Farmers by Ward</h3>
+                    <div class="relative h-64">
+                        <canvas id="public-farmers-by-ward-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-semibold text-gray-800 mb-4 mt-8">Recent Milestones</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Title</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="public-milestones-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Milestones will be loaded here from the database -->
+                        <tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">Loading milestones...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard Container -->
+        <div id="admin-dashboard" class="hidden w-full h-screen flex flex-col md:flex-row rounded-2xl shadow-xl overflow-hidden bg-white border border-gray-200">
+            <!-- Admin Dashboard Header -->
+            <div class="flex-shrink-0 w-full md:w-64 bg-gray-100 flex flex-col">
+                <!-- Top section of sidebar -->
+                <div class="p-4 bg-gray-200 border-b border-gray-300">
+                    <h3 class="font-bold text-gray-700">Welcome to CSMS 2025</h3>
+                </div>
+                <!-- Sidebar Menu -->
+                <nav class="flex-grow p-2 space-y-2">
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('home')">
+                        <i class="fa-solid fa-home w-5 h-5"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('farmer-data')">
+                        <i class="fa-solid fa-user-group w-5 h-5"></i>
+                        <span>Farmer Data</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('functions')">
+                        <i class="fa-solid fa-gear w-5 h-5"></i>
+                        <span>Functions</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('actions')">
+                        <i class="fa-solid fa-chart-line w-5 h-5"></i>
+                        <span>Actions</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('analytics')">
+                        <i class="fa-solid fa-chart-pie w-5 h-5"></i>
+                        <span>Analytics & Planning</span>
+                    </a>
+                    <!-- New Sub-tab for Project Addition -->
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 pl-8 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('projects-addition')">
+                        <i class="fa-solid fa-plus-circle w-5 h-5"></i>
+                        <span>Add New Project</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 pl-8 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-200" onclick="showAdminDashboardTab('milestones')">
+                        <i class="fa-solid fa-calendar-check w-5 h-5"></i>
+                        <span>Milestones</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-300" onclick="showAdminDashboardTab('sales')">
+                        <i class="fa-solid fa-sack-dollar w-5 h-5"></i>
+                        <span>Sales</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-300" onclick="showAdminDashboardTab('save')">
+                        <i class="fa-solid fa-save w-5 h-5"></i>
+                        <span>Save</span>
+                    </a>
+                    <a href="#" class="admin-sidebar-link flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-200 text-gray-700 font-medium transition duration-300" onclick="showAdminDashboardTab('download')">
+                        <i class="fa-solid fa-download w-5 h-5"></i>
+                        <span>Download Data</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div class="flex-grow p-6 overflow-y-auto">
+                <!-- Dashboard Top Bar -->
+                <div class="flex justify-between items-center mb-6 border-b pb-4 bg-green-100 p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-gray-800">WELCOME TO : CROP SOLUTIONS SYTEMS</h2>
+                    <div class="flex items-center space-x-4">
+                        <span class="hidden sm:inline text-gray-600 font-medium">Logged in as: <span id="current-user-id"></span></span>
+                        <button onclick="logout()" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-md shadow-md transition duration-300">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Home Tab -->
+                <div id="admin-home-content" class="admin-tab-content">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800">Farmer Data Metrics</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Card 1: Total Farmers -->
+                        <div class="bg-blue-800 text-white p-6 rounded-xl shadow-md">
+                            <h4 class="text-lg font-semibold mb-2">Total Farmers</h4>
+                            <p class="text-5xl font-bold" id="total-farmers-count">0</p>
+                        </div>
+                        <!-- Card 2: Age Distribution -->
+                        <div class="bg-green-700 text-white p-6 rounded-xl shadow-md">
+                            <h4 class="text-lg font-semibold mb-2">Age Distribution</h4>
+                            <p class="text-xl font-medium">Below 35: <span class="font-bold" id="age-below-35">0% (0)</span></p>
+                            <p class="text-xl font-medium">Above 35: <span class="font-bold" id="age-above-35">0% (0)</span></p>
+                        </div>
+                        <!-- Card 3: Gender Distribution -->
+                        <div class="bg-purple-700 text-white p-6 rounded-xl shadow-md">
+                            <h4 class="text-lg font-semibold mb-2">Gender Distribution</h4>
+                            <p class="text-xl font-medium">Male: <span class="font-bold" id="gender-male">0% (0)</span></p>
+                            <p class="text-xl font-medium">Female: <span class="font-bold" id="gender-female">0% (0)</span></p>
+                            <p class="text-xl font-medium">Any other: <span class="font-bold" id="gender-other">0% (0)</span></p>
+                        </div>
+                        <!-- Card 4: Male/Female Ratio -->
+                        <div class="bg-red-700 text-white p-6 rounded-xl shadow-md flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Male:Female Ratio</h4>
+                                <p class="text-5xl font-bold" id="male-female-ratio">0:0 <span class="text-xl font-medium"></span></p>
+                            </div>
+                            <!-- Placeholder for arrows -->
+                            <div class="flex space-x-2 text-white text-3xl">
+                                <i class="fa-solid fa-chevron-left"></i>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+                        </div>
+                        <!-- Card 5: Farmers by County -->
+                        <div class="bg-blue-500 text-white p-6 rounded-xl shadow-md flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Farmers by County</h4>
+                                <p class="text-5xl font-bold" id="county-name">N/A</p>
+                                <p class="text-xl font-medium" id="county-count">0</p>
+                            </div>
+                            <div class="flex space-x-2 text-white text-3xl">
+                                <i class="fa-solid fa-chevron-left cursor-pointer" onclick="navigateCounty(-1)"></i>
+                                <i class="fa-solid fa-chevron-right cursor-pointer" onclick="navigateCounty(1)"></i>
+                            </div>
+                        </div>
+                        <!-- Card 6: Farmer Groups -->
+                        <div class="bg-indigo-700 text-white p-6 rounded-xl shadow-md flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">FARMER GROUPS</h4>
+                                <p class="text-5xl font-bold" id="group-name">N/A</p>
+                                <p class="text-xl font-medium" id="group-count">0</p>
+                            </div>
+                            <div class="flex space-x-2 text-white text-3xl">
+                                <i class="fa-solid fa-chevron-left cursor-pointer" onclick="navigateGroup(-1)"></i>
+                                <i class="fa-solid fa-chevron-right cursor-pointer" onclick="navigateGroup(1)"></i>
+                            </div>
+                        </div>
+                        <!-- Card 7: Farmers by Ward -->
+                        <div class="bg-teal-600 text-white p-6 rounded-xl shadow-md flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-semibold mb-2">Farmers by Ward</h4>
+                                <p class="text-5xl font-bold" id="ward-name">N/A</p>
+                                <p class="text-xl font-medium" id="ward-count">0</p>
+                            </div>
+                            <div class="flex space-x-2 text-white text-3xl">
+                                <i class="fa-solid fa-chevron-left cursor-pointer" onclick="navigateWard(-1)"></i>
+                                <i class="fa-solid fa-chevron-right cursor-pointer" onclick="navigateWard(1)"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New: Recent Project Highlights Section -->
+                    <div class="mt-8 bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Recent Project Highlights</h3>
+                        <div id="project-highlights-container" class="space-y-4">
+                            <!-- Project highlights will be loaded here -->
+                            <p class="text-gray-500">Loading recent project highlights...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Farmer Data Tab -->
+                <div id="admin-farmer-data-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Farmer Data Management</h3>
+                    
+                    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 mb-4">
+                        <button class="flex items-center justify-center space-x-2 py-2 px-4 bg-gray-200 text-gray-700 font-medium rounded-md shadow-sm hover:bg-gray-300 transition duration-300">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Print...</span>
+                        </button>
+                        <button class="flex items-center justify-center space-x-2 py-2 px-4 bg-gray-200 text-gray-700 font-medium rounded-md shadow-sm hover:bg-gray-300 transition duration-300">
+                            <i class="fa-solid fa-indent"></i>
+                            <span>Indent Workplan Activities</span>
+                        </button>
+                        <!-- Updated button to add an editable row directly -->
+                        <button class="flex items-center justify-center space-x-2 py-2 px-4 bg-blue-500 text-white font-bold rounded-md shadow-md hover:bg-blue-600 transition duration-300" onclick="addEditableFarmerRow()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add New Farmer</span>
+                        </button>
+                        <button class="flex items-center justify-center space-x-2 py-2 px-4 bg-green-500 text-white font-bold rounded-md shadow-md hover:bg-green-600 transition duration-300">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Send Approval Request</span>
+                        </button>
+                    </div>
+                        
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">County</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Ward</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Phone</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Name of Farmer Group</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Gender</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Age</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Actions</th>
+                                </tr>
+                            </thead>
+                            <!-- Table body to be populated by JavaScript -->
+                            <tbody id="farmers-data-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Farmer data will be loaded here from the database -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Functions Tab (Updated to handle CSV paste) -->
+                <div id="admin-functions-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Paste Farmer Data (CSV)</h3>
+                    <p class="text-gray-600 mb-4">Paste CSV data here. The order should be: **Name, County, Ward, Phone, Name of Farmer Group, Email, Gender, Age**</p>
+                    <textarea id="csv-data-textarea" rows="10" placeholder="Example:&#10;John Doe,Nakuru,Bahati,0712345678,Green Harvest,john.doe@example.com,Male,Below 35&#10;Jane Smith,Kiambu,Limuru,0723456789,Farm Fresh,jane.smith@example.com,Female,Above 35" class="w-full p-4 border border-gray-300 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                    
+                    <div class="flex items-center space-x-4 mt-4">
+                        <button onclick="previewCsvData()" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                            Preview Data
+                        </button>
+                        <div id="csv-status-message" class="text-sm font-medium text-red-500">Please paste CSV data to preview.</div>
+                    </div>
+
+                    <!-- New Preview Area -->
+                    <div id="csv-preview-area" class="mt-8 hidden">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Data Preview</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">County</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Ward</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Phone</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Farmer Group</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Email</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Gender</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Age</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="csv-preview-table-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Preview rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4 text-right">
+                            <button onclick="confirmSaveToMainTable()" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                                Confirm Save to Main Table
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Actions Tab (User Management) -->
+                <div id="admin-actions-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">User Management</h3>
+                    
+                    <!-- Add New User Form -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Add New User (Admin Only)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="new-user-first-name" class="block text-sm font-medium text-gray-700">First Name</label>
+                                <input type="text" id="new-user-first-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter first name">
+                            </div>
+                            <div>
+                                <label for="new-user-other-names" class="block text-sm font-medium text-gray-700">Other Names</label>
+                                <input type="text" id="new-user-other-names" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter other names">
+                            </div>
+                            <div>
+                                <label for="new-user-email" class="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" id="new-user-email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter email">
+                            </div>
+                            <div>
+                                <label for="new-user-phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                                <input type="tel" id="new-user-phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter phone number">
+                            </div>
+                            <div>
+                                <label for="new-user-password" class="block text-sm font-medium text-gray-700">Password</label>
+                                <input type="password" id="new-user-password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter password">
+                            </div>
+                            <div>
+                                <label for="new-user-role" class="block text-sm font-medium text-gray-700">Role</label>
+                                <select id="new-user-role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="farmer">Farmer</option>
+                                    <option value="staff">Staff</option>
+                                    <option value="researcher">Researcher</option>
+                                    <option value="student">Student</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="addNewUser()" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                                <i class="fa-solid fa-user-plus mr-2"></i>Add User
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pending User Approvals Table -->
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Pending User Approvals</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Email</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Role</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pending-users-table-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Pending users will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Analytics & Planning Tab -->
+                <div id="admin-analytics-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Analytics & Planning</h3>
+                    
+                    <!-- Data Visualization Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Data Visualizations</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- Age Distribution Chart -->
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2 text-gray-700">Age Distribution</h5>
+                                <div class="relative h-64">
+                                    <canvas id="admin-age-distribution-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Gender Distribution Chart -->
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2 text-gray-700">Gender Distribution</h5>
+                                <div class="relative h-64">
+                                    <canvas id="admin-gender-distribution-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Farmers by County Chart -->
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2 text-gray-700">Farmers by County</h5>
+                                <div class="relative h-64">
+                                    <canvas id="admin-farmers-by-county-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Farmers by Ward Chart -->
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2 text-gray-700">Farmers by Ward</h5>
+                                <div class="relative h-64">
+                                    <canvas id="admin-farmers-by-ward-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milestones Section (Moved to its own tab) -->
+                    <!-- This section is now handled by the 'admin-milestones-content' tab -->
+                </div>
+
+                <!-- Dashboard Content - Projects Addition Tab (NEW) -->
+                <div id="admin-projects-addition-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Add New Project</h3>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <form id="project-addition-form" class="grid grid-cols-1 md:grid-cols-2 gap-6" onsubmit="handleAddProject(event)">
+                            <div>
+                                <label for="project-title" class="block text-sm font-medium text-gray-700">Project Title</label>
+                                <input type="text" id="project-title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., Sustainable Maize Farming">
+                            </div>
+                            <div>
+                                <label for="researcher-name" class="block text-sm font-medium text-gray-700">Researcher Name</label>
+                                <input type="text" id="researcher-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., Dr. Jane Doe">
+                            </div>
+                            <div>
+                                <label for="faculty" class="block text-sm font-medium text-gray-700">Faculty</label>
+                                <input type="text" id="faculty" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., Agriculture">
+                            </div>
+                            <div>
+                                <label for="partners" class="block text-sm font-medium text-gray-700">Partners</label>
+                                <input type="text" id="partners" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., FAO, Local NGOs">
+                            </div>
+                            <div>
+                                <label for="collaborators" class="block text-sm font-medium text-gray-700">Collaborators</label>
+                                <input type="text" id="collaborators" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., University of Nairobi">
+                            </div>
+                            <div>
+                                <label for="grant-amount" class="block text-sm font-medium text-gray-700">Grant Amount</label>
+                                <input type="number" id="grant-amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., 50000">
+                            </div>
+                            <div>
+                                <label for="project-status" class="block text-sm font-medium text-gray-700">Status</label>
+                                <select id="project-status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500">
+                                    <option value="">Select Status</option>
+                                    <option value="Planning">Planning</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="On Hold">On Hold</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="project-location" class="block text-sm font-medium text-gray-700">Location</label>
+                                <input type="text" id="project-location" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., Nakuru County">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="expected-outputs" class="block text-sm font-medium text-gray-700">Expected Outputs</label>
+                                <textarea id="expected-outputs" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-green-500 focus:border-green-500" placeholder="e.g., Increased maize yield by 20%, 5 farmer training workshops conducted."></textarea>
+                            </div>
+                            <div class="md:col-span-2 text-right">
+                                <button type="submit" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                                    <i class="fa-solid fa-save mr-2"></i>Add Project
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Milestones Tab (Existing, now with its own tab ID) -->
+                <div id="admin-milestones-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Milestones</h3>
+                    <p class="text-gray-600 mb-4">Define and track key milestones for various projects and initiatives.</p>
+                    
+                    <!-- Add New Milestone Form -->
+                    <div class="mb-6 border p-4 rounded-md bg-gray-50">
+                        <h5 class="text-lg font-semibold mb-3 text-gray-700">Add New Milestone</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="milestone-title" class="block text-sm font-medium text-gray-700">Title</label>
+                                <input type="text" id="milestone-title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Phase 1 Completion">
+                            </div>
+                            <div>
+                                <label for="milestone-date" class="block text-sm font-medium text-gray-700">Date</label>
+                                <input type="date" id="milestone-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="milestone-description" class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea id="milestone-description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" placeholder="Brief description of the milestone"></textarea>
+                            </div>
+                        </div>
+                        <button onclick="addMilestone()" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                            Add Milestone
+                        </button>
+                    </div>
+
+                    <!-- Milestones List Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Title</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Description</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="milestones-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Milestones will be loaded here from the database -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+                <!-- Dashboard Content - Sales Tab -->
+                <div id="admin-sales-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Sales Management</h3>
+                    
+                    <!-- Sales Overview Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Sales Overview</h4>
+                        <p class="text-gray-600">This section provides a high-level overview of all sales activities, including total revenue, number of transactions, and key performance indicators.</p>
+                        <ul class="list-disc list-inside text-gray-600 mt-2 ml-4">
+                            <li>Total Revenue: [Value]</li>
+                            <li>Number of Transactions: [Value]</li>
+                            <li>Average Transaction Value: [Value]</li>
+                            <li>Top Selling Products: [List]</li>
+                        </ul>
+                        <div class="mt-4 p-4 bg-gray-100 rounded-md text-gray-500 text-center">
+                            [Placeholder for Sales Overview Dashboard - e.g., summary cards or a small chart]
+                            <img src="https://placehold.co/400x150/E0E0E0/666666?text=Sales+Overview" alt="Sales Overview Placeholder" class="mx-auto mt-4 rounded-md">
+                        </div>
+                    </div>
+
+                    <!-- Product Sales Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Product Sales</h4>
+                        <p class="text-gray-600">View detailed information about individual product sales, including quantity sold, unit price, and total sales per product.</p>
+                        <ul class="list-disc list-inside text-gray-600 mt-2 ml-4">
+                            <li>Product Name: [Product A] - Quantity: [X], Total Sales: [Y]</li>
+                            <li>Product Name: [Product B] - Quantity: [X], Total Sales: [Y]</li>
+                        </ul>
+                        <div class="mt-4 p-4 bg-gray-100 rounded-md text-gray-500 text-center">
+                            [Placeholder for Product Sales Table/List]
+                            <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm border border-gray-300 mt-4">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Product</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Quantity Sold</th>
+                                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 border border-gray-300">Total Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">Organic Fertilizer</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">150</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">$7,500</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">High-Yield Seeds</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">200</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">$10,000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Reports Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Revenue Reports</h4>
+                        <p class="text-gray-600">Generate detailed revenue reports for specific periods, product categories, or customer segments.</p>
+                        <ul class="list-disc list-inside text-gray-600 mt-2 ml-4">
+                            <li>Generate Monthly Revenue Report</li>
+                            <li>Generate Quarterly Revenue Report</li>
+                            <li>Custom Date Range Report</li>
+                        </ul>
+                        <div class="mt-4 p-4 bg-gray-100 rounded-md text-gray-500 text-center">
+                            [Placeholder for Report Generation Interface or Sample Report]
+                            <p class="mt-4">Click here to generate a report.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content - Save Tab -->
+                <div id="admin-save-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800">Save</h3>
+                    <p class="mt-4 text-gray-600">This section will handle saving and data persistence.</p>
+                </div>
+
+                <!-- Dashboard Content - Download Data Tab -->
+                <div id="admin-download-content" class="admin-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Download Data</h3>
+                    
+                    <!-- Download Farmer Data Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Download Farmer Data</h4>
+                        <p class="text-gray-600 mb-4">Click the button below to download the current farmer data as a CSV file. This file can be opened with Excel or other spreadsheet software.</p>
+                        <button onclick="downloadFarmerDataCsv()" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg shadow-md transition duration-300">
+                            <i class="fa-solid fa-download mr-2"></i>Download Farmer Data (CSV)
+                        </button>
+                    </div>
+
+                    <!-- New: Download Full System Report Section -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">Download Full System Report</h4>
+                        <p class="text-gray-600 mb-4">Generate a comprehensive report containing all farmer, project, milestone, and user data.</p>
+                        <button onclick="downloadFullSystemReportCsv()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md transition duration-300">
+                            <i class="fa-solid fa-file-csv mr-2"></i>Download Full System Report (CSV)
+                        </button>
+                    </div>
+
+                    <p class="mt-4 text-gray-600">This section will allow the user to download other types of data.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer id="footer" class="bg-gray-800 text-white p-4 text-center mt-auto">
+        <p class="text-sm font-light">Copyright © CROP Solutions 2025. Designed and Developed by Jeiffer Kilonzo</p>
+    </footer>
+
+    <script>
+        // API Endpoint for your PHP backend
+        const API_URL = 'http://localhost/csims_api/api.php'; // Adjust this if your api.php is in a different location
+
+        // DOM Elements
+        const header = document.getElementById('header');
+        const footer = document.getElementById('footer');
+        const mainContainer = document.getElementById('main-container');
+        const mainContent = document.getElementById('main-content');
+        const loginForm = document.getElementById('login-form');
+        const registrationForm = document.getElementById('registration-form');
+        const projectsTable = document.getElementById('projects-table');
+        const adminDashboard = document.getElementById('admin-dashboard');
+        const loginErrorMessage = document.getElementById('login-error-message');
+        const loginErrorText = document.getElementById('login-error-text');
+        const farmersTableBody = document.getElementById('farmers-data-table-body');
+        const projectsTableBody = document.getElementById('projects-table-body'); // New
+        const csvTextarea = document.getElementById('csv-data-textarea');
+        const csvStatusMessage = document.getElementById('csv-status-message');
+        const csvPreviewArea = document.getElementById('csv-preview-area');
+        const csvPreviewTableBody = document.getElementById('csv-preview-table-body');
+        const pendingUsersTableBody = document.getElementById('pending-users-table-body');
+        const milestonesTableBody = document.getElementById('milestones-table-body');
+        const milestoneTitleInput = document.getElementById('milestone-title');
+        const milestoneDateInput = document.getElementById('milestone-date');
+        const milestoneDescriptionInput = document.getElementById('milestone-description');
+        const currentUserIdDisplay = document.getElementById('current-user-id');
+        const projectHighlightsContainer = document.getElementById('project-highlights-container'); // New
+
+        // Public Milestones View Elements (NEW)
+        const milestonesPublicView = document.getElementById('milestones-public-view');
+        const totalFarmersCountPublic = document.getElementById('total-farmers-count-public');
+        const maleFemaleRatioPublic = document.getElementById('male-female-ratio-public');
+        const publicGroupName = document.getElementById('public-group-name'); // Changed from farmerGroupPercentagesPublic
+        const publicGroupPercentage = document.getElementById('public-group-percentage'); // Changed from farmerGroupPercentagesPublic
+        const publicMilestonesTableBody = document.getElementById('public-milestones-table-body');
+
+        // Chart.js instances for public view
+        let totalFarmerCurveChartInstance = null; // New chart instance for the curve
+        let publicAgeDistributionChartInstance = null; // New
+        let publicGenderDistributionChartInstance = null; // New
+        let publicFarmersByCountyChartInstance = null; // New
+        let publicFarmersByWardChartInstance = null; // New
+
+
+        // Metrics elements for Admin Home tab
+        const totalFarmersCount = document.getElementById('total-farmers-count');
+        const ageBelow35 = document.getElementById('age-below-35');
+        const ageAbove35 = document.getElementById('age-above-35');
+        const genderMale = document.getElementById('gender-male');
+        const genderFemale = document.getElementById('gender-female');
+        const genderOther = document.getElementById('gender-other');
+        const maleFemaleRatio = document.getElementById('male-female-ratio');
+        const countyName = document.getElementById('county-name');
+        const countyCount = document.getElementById('county-count');
+        const groupName = document.getElementById('group-name');
+        const groupCount = document = document.getElementById('group-count');
+        const wardName = document.getElementById('ward-name');
+        const wardCount = document.getElementById('ward-count'); 
+
+        // New elements for Analytics & Planning tab charts (now canvases)
+        const adminAgeDistributionChartCanvas = document.getElementById('admin-age-distribution-chart');
+        const adminGenderDistributionChartCanvas = document.getElementById('admin-gender-distribution-chart');
+        const adminFarmersByCountyChartCanvas = document.getElementById('admin-farmers-by-county-chart');
+        const adminFarmersByWardChartCanvas = document.getElementById('admin-farmers-by-ward-chart');
+
+        // Chart.js instances for Admin Analytics tab
+        let adminAgeChartInstance = null;
+        let adminGenderChartInstance = null;
+        let adminCountyChartInstance = null;
+        let adminWardChartInstance = null;
+
+
+        // Global data storage for metrics navigation
+        let allFarmersData = [];
+        let countyDistribution = {};
+        let groupDistribution = {};
+        let wardDistribution = {};
+        let currentCountyIndex = 0;
+        let currentGroupIndex = 0;
+        let currentWardIndex = 0;
+
+        // NEW: Global data for public group distribution
+        let publicGroupDistribution = [];
+        let currentPublicGroupIndex = 0;
+        let publicGroupIntervalId = null;
+
+
+        // User session data
+        let currentUser = null;
+
+        // Interval IDs for auto-cycling metrics
+        let countyIntervalId = null;
+        let groupIntervalId = null;
+        let wardIntervalId = null;
+        let mainImageCycleIntervalId = null; // New interval for main content images
+        let loginImageCycleIntervalId = null; // New interval for login form images
+
+        const cycleIntervalTime = 3000; // 3 seconds for cycling metrics
+        const imageCycleIntervalTime = 5000; // 5 seconds for image cycling
+
+        // Image arrays for backgrounds
+        const homeBackgroundImages = [
+            "https://placehold.co/1920x1080/4CAF50/FFFFFF?text=Farm+View+1",
+            "https://placehold.co/1920x1080/8BC34A/FFFFFF?text=Crop+Field+2",
+            "https://placehold.co/1920x1080/CDDC39/FFFFFF?text=Harvest+Scene+3",
+            "https://placehold.co/1920x1080/FFEB3B/FFFFFF?text=AgriTech+4"
+        ];
+        const loginBackgroundImages = [
+            "https://placehold.co/1920x1080/2196F3/FFFFFF?text=Login+Background+1",
+            "https://placehold.co/1920x1080/03A9F4/FFFFFF?text=Login+Background+2",
+            "https://placehold.co/1920x1080/00BCD4/FFFFFF?text=Login+Background+3"
+        ];
+
+        let currentHomeImageIndex = 0;
+        let currentLoginImageIndex = 0;
+
+        // Initially hide all forms and tables
+        mainContent.classList.add('hidden');
+        loginForm.classList.add('hidden');
+        registrationForm.classList.add('hidden');
+        projectsTable.classList.add('hidden');
+        adminDashboard.classList.add('hidden');
+        milestonesPublicView.classList.add('hidden'); // NEW: Hide public milestones view
+
+        // Set the initial view to the HOME content
+        showMainContent(); // Changed from showLoginForm()
+
+        // --- Utility Functions for API Calls ---
+
+        /**
+         * Generic function to make API requests.
+         * @param {string} endpoint - The API endpoint (e.g., 'login', 'farmers').
+         * @param {string} method - HTTP method (GET, POST, PUT, DELETE).
+         * @param {object} [data=null] - Data to send with POST/PUT requests.
+         * @returns {Promise<object>} - A promise that resolves with the JSON response.
+         */
+        async function apiRequest(endpoint, method, data = null) {
+            const url = `${API_URL}?${endpoint}`; // Use query parameter for endpoint for simplicity with single api.php
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            };
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Request Failed:', error);
+                showMessageBox(`Error: ${error.message}`);
+                return { success: false, message: error.message };
+            }
+        }
+
+        // --- UI Navigation Functions ---
+        function toggleHeaderVisibility(isVisible) {
+            if (isVisible) {
+                header.classList.remove('hidden');
+            } else {
+                header.classList.add('hidden');
+            }
+        }
+
+        function toggleFooterVisibility(isVisible) {
+            if (isVisible) {
+                footer.classList.remove('hidden');
+            } else {
+                footer.classList.add('hidden');
+            }
+        }
+
+        function hideAllSections() {
+            mainContent.classList.add('hidden');
+            loginForm.classList.add('hidden');
+            registrationForm.classList.add('hidden');
+            projectsTable.classList.add('hidden');
+            adminDashboard.classList.add('hidden');
+            milestonesPublicView.classList.add('hidden'); // NEW: Hide public milestones view
+            clearIntervals(); // Clear intervals when hiding admin dashboard
+        }
+
+        function showLoginForm() {
+            hideAllSections();
+            toggleHeaderVisibility(true);
+            toggleFooterVisibility(true);
+            mainContainer.classList.remove('p-0');
+            mainContainer.classList.add('p-4', 'md:p-8', 'flex', 'items-center', 'justify-center');
+            loginForm.classList.remove('hidden');
+            loginErrorMessage.classList.add('hidden'); // Hide error message on form display
+            // Start image cycling for login form
+            setupImageCarousel('login-form', loginBackgroundImages, 'loginImageCycleIntervalId');
+        }
+
+        function showRegistrationForm() {
+            hideAllSections();
+            toggleHeaderVisibility(true);
+            toggleFooterVisibility(true);
+            registrationForm.classList.remove('hidden');
+        }
+
+        async function showMainContent() {
+            hideAllSections();
+            toggleHeaderVisibility(true);
+            toggleFooterVisibility(true);
+            mainContent.classList.remove('hidden');
+            // Start image cycling for main content
+            setupImageCarousel('main-content', homeBackgroundImages, 'mainImageCycleIntervalId');
+        }
+        
+        async function showProjectsTable() {
+            hideAllSections();
+            toggleHeaderVisibility(true);
+            toggleFooterVisibility(true);
+            projectsTable.classList.remove('hidden');
+            await fetchProjects(); // Load projects when table is shown
+        }
+
+        // NEW: Function to show the public milestones view
+        async function showMilestonesPublicView() {
+            hideAllSections();
+            toggleHeaderVisibility(true);
+            toggleFooterVisibility(true);
+            milestonesPublicView.classList.remove('hidden');
+            await fetchAndRenderPublicMilestonesMetrics();
+            await fetchAndRenderPublicMilestones();
+            // Start auto-cycling for public group distribution
+            publicGroupIntervalId = setInterval(() => navigatePublicGroup(1), cycleIntervalTime);
+        }
+
+        async function showAdminDashboard() {
+            hideAllSections();
+            toggleHeaderVisibility(false);
+            toggleFooterVisibility(false);
+            mainContainer.classList.remove('p-4', 'md:p-8', 'flex', 'items-center', 'justify-center');
+            mainContainer.classList.add('p-0');
+            adminDashboard.classList.remove('hidden');
+            currentUserIdDisplay.textContent = currentUser ? currentUser.email : 'N/A'; // Display logged-in user
+            await showAdminDashboardTab('home'); // Default to Home tab and load metrics
+        }
+        
+        async function showAdminDashboardTab(tabId) {
+            // Remove 'active' class from all sidebar links
+            document.querySelectorAll('.admin-sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Add 'active' class to the clicked sidebar link
+            const clickedLink = document.querySelector(`[onclick="showAdminDashboardTab('${tabId}')"]`);
+            if (clickedLink) {
+                clickedLink.classList.add('active');
+            }
+
+            document.querySelectorAll('.admin-tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            const selectedTab = document.getElementById(`admin-${tabId}-content`);
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+
+            // Clear existing intervals before setting new ones or changing tabs
+            clearIntervals();
+
+            // Load data based on tab
+            if (tabId === 'home') {
+                await fetchAndRenderMetrics();
+                await fetchAndRenderProjectHighlights(); // Fetch project descriptions for home
+                // Start auto-cycling for metrics
+                countyIntervalId = setInterval(() => navigateCounty(1), cycleIntervalTime);
+                groupIntervalId = setInterval(() => navigateGroup(1), cycleIntervalTime);
+                wardIntervalId = setInterval(() => navigateWard(1), cycleIntervalTime);
+            } else if (tabId === 'farmer-data') {
+                await fetchFarmers();
+            } else if (tabId === 'actions') {
+                await fetchPendingUsers();
+            } else if (tabId === 'analytics') {
+                await fetchAndRenderMetrics(); // Re-fetch data and render charts for analytics tab
+                // Explicitly render Chart.js graphs for the admin analytics tab
+                renderAdminAgeDistributionChart();
+                renderAdminGenderDistributionChart();
+                renderAdminFarmersByCountyChart();
+                renderAdminFarmersByWardChart();
+            } else if (tabId === 'milestones') { // Explicitly handle milestones tab
+                await fetchMilestones();
+            } else if (tabId === 'projects-addition') {
+                // No specific data fetch needed, just show the form.
+            }
+        }
+
+        function clearIntervals() {
+            if (countyIntervalId) clearInterval(countyIntervalId);
+            if (groupIntervalId) clearInterval(groupIntervalId);
+            if (wardIntervalId) clearInterval(wardIntervalId);
+            if (publicGroupIntervalId) clearInterval(publicGroupIntervalId); // NEW: Clear public group interval
+            if (mainImageCycleIntervalId) clearInterval(mainImageCycleIntervalId); // Clear main image interval
+            if (loginImageCycleIntervalId) clearInterval(loginImageCycleIntervalId); // Clear login image interval
+
+            // Destroy public charts when leaving the public milestones view
+            if (totalFarmerCurveChartInstance) {
+                totalFarmerCurveChartInstance.destroy();
+                totalFarmerCurveChartInstance = null;
+            }
+            if (publicAgeDistributionChartInstance) {
+                publicAgeDistributionChartInstance.destroy();
+                publicAgeDistributionChartInstance = null;
+            }
+            if (publicGenderDistributionChartInstance) {
+                publicGenderDistributionChartInstance.destroy();
+                publicGenderDistributionChartInstance = null;
+            }
+            if (publicFarmersByCountyChartInstance) {
+                publicFarmersByCountyChartInstance.destroy();
+                publicFarmersByCountyChartInstance = null;
+            }
+            if (publicFarmersByWardChartInstance) {
+                publicFarmersByWardChartInstance.destroy();
+                publicFarmersByWardChartInstance = null;
+            }
+
+            // Destroy admin analytics charts when leaving the analytics tab
+            if (adminAgeChartInstance) {
+                adminAgeChartInstance.destroy();
+                adminAgeChartInstance = null;
+            }
+            if (adminGenderChartInstance) {
+                adminGenderChartInstance.destroy();
+                adminGenderChartInstance = null;
+            }
+            if (adminCountyChartInstance) {
+                adminCountyChartInstance.destroy();
+                adminCountyChartInstance = null;
+            }
+            if (adminWardChartInstance) {
+                adminWardChartInstance.destroy();
+                adminWardChartInstance = null;
+            }
+
+
+            countyIntervalId = null;
+            groupIntervalId = null;
+            wardIntervalId = null;
+            publicGroupIntervalId = null; // Reset
+            mainImageCycleIntervalId = null; // Reset
+            loginImageCycleIntervalId = null; // Reset
+        }
+
+        async function logout() {
+            currentUser = null;
+            clearIntervals(); // Clear intervals on logout
+            showMessageBox("You have been logged out.");
+            showLoginForm();
+        }
+
+        // --- Image Carousel Functions (NEW) ---
+        function setupImageCarousel(containerId, imagesArray, intervalVarName) {
+            const container = document.getElementById(containerId);
+            const imageBackgroundDiv = container.querySelector('.image-background');
+
+            if (!imageBackgroundDiv) {
+                console.error(`Image background div not found in #${containerId}`);
+                return;
+            }
+
+            // Clear any existing images
+            imageBackgroundDiv.innerHTML = '';
+
+            // Preload images and add them to the DOM
+            imagesArray.forEach((src, index) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = `Background Image ${index + 1}`;
+                img.classList.add('absolute', 'top-0', 'left-0', 'w-full', 'h-full', 'object-cover');
+                if (index === 0) {
+                    img.classList.add('active'); // Make the first image active
+                }
+                imageBackgroundDiv.appendChild(img);
+            });
+
+            let currentImageIndex = 0;
+            const images = Array.from(imageBackgroundDiv.querySelectorAll('img'));
+
+            if (images.length === 0) {
+                console.warn(`No images found for carousel in #${containerId}`);
+                return;
+            }
+            if (images.length === 1) {
+                images[0].classList.add('active'); // Just show the single image
+                return;
+            }
+
+            // Function to cycle images
+            const cycleImages = () => {
+                images[currentImageIndex].classList.remove('active');
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+                images[currentImageIndex].classList.add('active');
+            };
+
+            // Clear any existing interval for this carousel
+            if (window[intervalVarName]) {
+                clearInterval(window[intervalVarName]);
+            }
+
+            // Start the new interval
+            window[intervalVarName] = setInterval(cycleImages, imageCycleIntervalTime);
+        }
+
+        // --- Authentication Functions ---
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            const response = await apiRequest('login', 'POST', { username, password });
+
+            if (response.success) {
+                currentUser = response.user;
+                showMessageBox(response.message);
+                if (currentUser.usertype === 'admin') {
+                    showAdminDashboard();
+                } else {
+                    // For non-admin users, show main content or a limited dashboard
+                    showMainContent();
+                }
+            } else {
+                loginErrorText.textContent = response.message;
+                loginErrorMessage.classList.remove('hidden');
+            }
+        }
+
+        async function handleRegistration(event) {
+            event.preventDefault();
+            const firstName = document.getElementById('first-name').value.trim();
+            const otherNames = document.getElementById('other-names').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phoneNumber = document.getElementById('phone-number').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const usertype = document.getElementById('usertype').value;
+
+            if (!firstName || !email || !phoneNumber || !password || !confirmPassword || !usertype) {
+                showMessageBox('Please fill in all required registration fields.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessageBox('Passwords do not match.');
+                return;
+            }
+
+            const response = await apiRequest('register', 'POST', {
+                first_name: firstName,
+                other_names: otherNames,
+                email: email,
+                phone_number: phoneNumber,
+                password: password,
+                usertype: usertype
+            });
+
+            if (response.success) {
+                showMessageBox(response.message);
+                showLoginForm(); // Go back to login after successful registration
+            } else {
+                showMessageBox(`Registration failed: ${response.message}`);
+            }
+        }
+
+        // --- Farmer Data Tab Functions ---
+
+        async function fetchFarmers() {
+            const response = await apiRequest('farmers', 'GET');
+            if (response.success) {
+                allFarmersData = response.data; // Store for metrics
+
+                // Sort farmers by ID in descending order to get the latest first
+                allFarmersData.sort((a, b) => b.id - a.id);
+
+                // Take only the latest 10 farmers
+                const latest10Farmers = allFarmersData.slice(0, 10);
+                
+                renderFarmersTable(latest10Farmers); // Render only the latest 10
+            } else {
+                farmersTableBody.innerHTML = `<tr><td colspan="10" class="px-6 py-4 text-center text-red-500">Failed to load farmer data: ${response.message}</td></tr>`;
+            }
+        }
+
+        function renderFarmersTable(farmers) {
+            farmersTableBody.innerHTML = '';
+            if (farmers.length === 0) {
+                farmersTableBody.innerHTML = `<tr><td colspan="10" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">No farmer data available.</td></tr>`;
+                return;
+            }
+
+            farmers.forEach(farmer => {
+                const newRow = `
+                    <tr data-id="${farmer.id}">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 border border-gray-300">${farmer.id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.county}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.ward}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.phone}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.farmer_group_name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.email}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.gender}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${farmer.age_group}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium border border-gray-300">
+                            <button class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="toggleEditMode(this)">Edit</button>
+                            <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300 ml-2" onclick="deleteFarmer(${farmer.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                farmersTableBody.insertAdjacentHTML('beforeend', newRow);
+            });
+        }
+
+        function addEditableFarmerRow() {
+            const newRow = document.createElement('tr');
+            newRow.classList.add('bg-gray-100', 'border-b', 'border-gray-300');
+            newRow.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 border border-gray-300">New</td>
+                <td class="px-6 py-4 border border-gray-300"><input type="text" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Name"></td>
+                <td class="px-6 py-4 border border-gray-300"><input type="text" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="County"></td>
+                <td class="px-6 py-4 border border-gray-300"><input type="text" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Ward"></td>
+                <td class="px-6 py-4 border border-gray-300"><input type="tel" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Phone"></td>
+                <td class="px-6 py-4 border border-gray-300"><input type="text" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Farmer Group"></td>
+                <td class="px-6 py-4 border border-gray-300"><input type="email" class="w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Email"></td>
+                <td class="px-6 py-4 border border-gray-300">
+                    <select class="w-full rounded-md border-gray-300 shadow-sm text-sm">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </td>
+                <td class="px-6 py-4 border border-gray-300">
+                    <select class="w-full rounded-md border-gray-300 shadow-sm text-sm">
+                        <option value="">Select Age Group</option>
+                        <option value="Below 35">Below 35</option>
+                        <option value="Above 35">Above 35</option>
+                    </select>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium border border-gray-300 space-x-2">
+                    <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="saveNewFarmerRow(this)">Save</button>
+                    <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="cancelAddRow(this)">Cancel</button>
+                </td>
+            `;
+            farmersTableBody.prepend(newRow);
+        }
+
+        async function saveNewFarmerRow(buttonElement) {
+            const row = buttonElement.closest('tr');
+            const inputs = Array.from(row.querySelectorAll('input, select'));
+            const values = inputs.map(input => input.value.trim());
+
+            const newFarmer = {
+                name: values[0],
+                county: values[1],
+                ward: values[2],
+                phone: values[3],
+                farmer_group_name: values[4],
+                email: values[5],
+                gender: values[6],
+                age_group: values[7]
+            };
+
+            if (Object.values(newFarmer).some(val => !val)) {
+                showMessageBox('Please fill in all required fields for the new farmer.');
+                return;
+            }
+
+            const response = await apiRequest('farmers', 'POST', newFarmer);
+            if (response.success) {
+                showMessageBox('New farmer added successfully!');
+                row.remove(); // Remove the editable row
+                await fetchFarmers(); // Reload farmers to show the new data with its actual ID
+            } else {
+                showMessageBox(`Failed to add farmer: ${response.message}`);
+            }
+        }
+        
+        async function toggleEditMode(buttonElement) {
+            const row = buttonElement.closest('tr');
+            const farmerId = row.dataset.id;
+            const cells = row.querySelectorAll('td');
+            
+            if (buttonElement.textContent === 'Edit') {
+                // Store original content
+                const originalContent = [];
+                for (let i = 1; i < cells.length - 1; i++) { // Exclude ID and Actions column
+                    originalContent.push(cells[i].textContent.trim());
+                }
+                row.dataset.originalContent = JSON.stringify(originalContent);
+
+                buttonElement.textContent = 'Save';
+                buttonElement.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                buttonElement.classList.add('bg-green-500', 'hover:bg-green-600');
+                
+                const cancelButton = document.createElement('button');
+                cancelButton.textContent = 'Cancel';
+                cancelButton.classList.add('bg-red-500', 'hover:bg-red-600', 'text-white', 'font-bold', 'py-1', 'px-3', 'rounded-full', 'shadow-md', 'transition', 'duration-300', 'ml-2');
+                cancelButton.onclick = () => { toggleEditMode(cancelButton); };
+                cells[cells.length - 1].appendChild(cancelButton); // Append to the Actions cell
+
+                const fieldsToEdit = [
+                    { index: 1, type: 'text', placeholder: 'Name' },
+                    { index: 2, type: 'text', placeholder: 'County' },
+                    { index: 3, type: 'text', placeholder: 'Ward' },
+                    { index: 4, type: 'tel', placeholder: 'Phone' },
+                    { index: 5, type: 'text', placeholder: 'Farmer Group' },
+                    { index: 6, type: 'email', placeholder: 'Email' },
+                    { index: 7, type: 'select', options: ['Male', 'Female', 'Other'], placeholder: 'Select Gender' },
+                    { index: 8, type: 'select', options: ['Below 35', 'Above 35'], placeholder: 'Select Age Group' }
+                ];
+
+                fieldsToEdit.forEach(field => {
+                    const cell = cells[field.index];
+                    const currentValue = cell.textContent.trim();
+                    if (field.type === 'select') {
+                        let selectHtml = `<select class="w-full rounded-md border-gray-300 shadow-sm text-sm">`;
+                        selectHtml += `<option value="">${field.placeholder}</option>`;
+                        field.options.forEach(option => {
+                            selectHtml += `<option value="${option}" ${currentValue === option ? 'selected' : ''}>${option}</option>`;
+                        });
+                        selectHtml += `</select>`;
+                        cell.innerHTML = selectHtml;
+                    } else {
+                        cell.innerHTML = `<input type="${field.type}" class="w-full rounded-md border-gray-300 shadow-sm text-sm" value="${currentValue}" placeholder="${field.placeholder}">`;
+                    }
+                });
+
+            } else if (buttonElement.textContent === 'Save') {
+                const inputs = Array.from(row.querySelectorAll('input, select'));
+                const updatedFarmer = {
+                    id: parseInt(farmerId),
+                    name: inputs[0].value.trim(),
+                    county: inputs[1].value.trim(),
+                    ward: inputs[2].value.trim(),
+                    phone: inputs[3].value.trim(),
+                    farmer_group_name: inputs[4].value.trim(),
+                    email: inputs[5].value.trim(),
+                    gender: inputs[6].value.trim(),
+                    age_group: inputs[7].value.trim()
+                };
+
+                if (Object.values(updatedFarmer).some(val => !val && typeof val === 'string')) { // Check for empty strings, allow 0 for ID
+                    showMessageBox('Please fill in all required fields for the farmer.');
+                    return;
+                }
+
+                const response = await apiRequest('farmers', 'PUT', updatedFarmer);
+                if (response.success) {
+                    showMessageBox('Farmer updated successfully!');
+                    await fetchFarmers(); // Reload farmers to show updated data
+                } else {
+                    showMessageBox(`Failed to update farmer: ${response.message}`);
+                }
+
+            } else if (buttonElement.textContent === 'Cancel') {
+                const originalContent = JSON.parse(row.dataset.originalContent);
+                // Restore original content to cells
+                for (let i = 1; i < cells.length - 1; i++) { // Exclude ID and Actions column
+                    cells[i].innerHTML = `<span class="text-sm text-gray-500">${originalContent[i-1]}</span>`;
+                }
+
+                const saveButton = row.querySelector('.bg-green-500');
+                if (saveButton) {
+                    saveButton.textContent = 'Edit';
+                    saveButton.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    saveButton.classList.add('bg-yellow-500', 'hover:bg-yellow-600');
+                }
+                const cancelButton = row.querySelector('.bg-red-500');
+                if (cancelButton) {
+                    cancelButton.remove();
+                }
+            }
+        }
+
+        async function deleteFarmer(id) {
+            showMessageBoxConfirm("Are you sure you want to delete this farmer?", async () => {
+                const response = await apiRequest(`farmers&id=${id}`, 'DELETE');
+                if (response.success) {
+                    showMessageBox('Farmer deleted successfully!');
+                    await fetchFarmers(); // Reload farmers after deletion
+                } else {
+                    showMessageBox(`Failed to delete farmer: ${response.message}`);
+                }
+            });
+        }
+
+        function cancelAddRow(buttonElement) {
+            const row = buttonElement.closest('tr');
+            row.remove();
+        }
+
+        // --- CSV Functions ---
+        function previewCsvData() {
+            const csvData = csvTextarea.value.trim();
+            if (!csvData) {
+                showMessageBox('Please paste some CSV data before previewing.');
+                csvPreviewArea.classList.add('hidden');
+                csvStatusMessage.textContent = 'Please paste CSV data to preview.';
+                csvStatusMessage.classList.remove('text-green-500');
+                csvStatusMessage.classList.add('text-red-500');
+                return;
+            }
+
+            const rows = csvData.split('\n');
+            let validRowsHtml = '';
+            let errorRows = [];
+            const expectedColumns = 8; 
+
+            rows.forEach((row, index) => {
+                const columns = row.split(',').map(item => item.trim());
+                if (columns.length === expectedColumns) {
+                    validRowsHtml += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[0]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[1]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[2]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[3]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[4]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[5]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[6]}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${columns[7]}</td>
+                        </tr>
+                    `;
+                } else {
+                    errorRows.push(index + 1);
+                }
+            });
+
+            csvPreviewTableBody.innerHTML = validRowsHtml;
+            csvPreviewArea.classList.remove('hidden');
+
+            if (validRowsHtml) {
+                csvStatusMessage.textContent = `Previewing ${rows.length - errorRows.length} valid farmer(s).`;
+                csvStatusMessage.classList.remove('text-red-500');
+                csvStatusMessage.classList.add('text-green-500');
+            } else {
+                csvStatusMessage.textContent = 'No valid data to preview. Please check CSV format.';
+                csvStatusMessage.classList.remove('text-green-500');
+                csvStatusMessage.classList.add('text-red-500');
+                csvPreviewArea.classList.add('hidden');
+            }
+
+            if (errorRows.length > 0) {
+                csvStatusMessage.textContent += ` Errors in row(s): ${errorRows.join(', ')}. Incorrect number of columns.`;
+                csvStatusMessage.classList.remove('text-green-500');
+                csvStatusMessage.classList.add('text-red-500');
+            }
+        }
+
+        async function confirmSaveToMainTable() {
+            const previewRows = csvPreviewTableBody.querySelectorAll('tr');
+            if (previewRows.length === 0) {
+                showMessageBox('No data to save from preview.');
+                return;
+            }
+
+            const farmersToSave = [];
+            previewRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                farmersToSave.push({
+                    name: cells[0].textContent,
+                    county: cells[1].textContent,
+                    ward: cells[2].textContent,
+                    phone: cells[3].textContent,
+                    farmer_group_name: cells[4].textContent,
+                    email: cells[5].textContent,
+                    gender: cells[6].textContent,
+                    age_group: cells[7].textContent
+                });
+            });
+
+            // Send each farmer individually or in a batch if your API supports it
+            let successCount = 0;
+            for (const farmer of farmersToSave) {
+                const response = await apiRequest('farmers', 'POST', farmer);
+                if (response.success) {
+                    successCount++;
+                } else {
+                    console.error('Failed to save farmer from CSV:', farmer, response.message);
+                }
+            }
+
+            if (successCount > 0) {
+                showMessageBox(`${successCount} farmer(s) successfully added from CSV.`);
+                csvTextarea.value = '';
+                csvPreviewTableBody.innerHTML = '';
+                csvPreviewArea.classList.add('hidden');
+                csvStatusMessage.textContent = 'Data successfully added to the main table!';
+                csvStatusMessage.classList.remove('text-red-500');
+                csvStatusMessage.classList.add('text-green-500');
+                await fetchFarmers(); // Reload the main farmer data table
+            } else {
+                showMessageBox('No farmers were saved from the CSV data. Check console for errors.');
+            }
+        }
+
+        // --- User Management Functions ---
+        async function addNewUser() {
+            const firstName = document.getElementById('new-user-first-name').value.trim();
+            const otherNames = document.getElementById('new-user-other-names').value.trim();
+            const email = document.getElementById('new-user-email').value.trim();
+            const phoneNumber = document.getElementById('new-user-phone').value.trim();
+            const password = document.getElementById('new-user-password').value;
+            const usertype = document.getElementById('new-user-role').value;
+
+            if (!firstName || !email || !phoneNumber || !password || !usertype) {
+                showMessageBox('Please fill in all user details (First Name, Email, Phone, Password, Role).');
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                showMessageBox('Please enter a valid email address.');
+                return;
+            }
+
+            const response = await apiRequest('register', 'POST', {
+                first_name: firstName,
+                other_names: otherNames,
+                email: email,
+                phone_number: phoneNumber,
+                password: password,
+                usertype: usertype
+            });
+
+            if (response.success) {
+                showMessageBox('New user added to pending approvals.');
+                // Clear form fields
+                document.getElementById('new-user-first-name').value = '';
+                document.getElementById('new-user-other-names').value = '';
+                document.getElementById('new-user-email').value = '';
+                document.getElementById('new-user-phone').value = '';
+                document.getElementById('new-user-password').value = '';
+                document.getElementById('new-user-role').value = 'farmer'; // Reset to default
+                await fetchPendingUsers(); // Reload pending users table
+            } else {
+                showMessageBox(`Failed to add user: ${response.message}`);
+            }
+        }
+
+        async function fetchPendingUsers() {
+            const response = await apiRequest('users', 'GET');
+            if (response.success) {
+                renderPendingUsers(response.data);
+            } else {
+                pendingUsersTableBody.innerHTML = `<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Failed to load pending users: ${response.message}</td></tr>`;
+            }
+        }
+
+        function renderPendingUsers(users) {
+            pendingUsersTableBody.innerHTML = '';
+
+            if (users.length === 0) {
+                pendingUsersTableBody.innerHTML = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" colspan="5">No pending users.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">${user.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">${user.first_name} ${user.other_names || ''}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${user.usertype}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium border border-gray-300 space-x-2">
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="approveUser(${user.id})">Approve</button>
+                        <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="rejectUser(${user.id})">Reject</button>
+                    </td>
+                `;
+                pendingUsersTableBody.appendChild(row);
+            });
+        }
+
+        async function approveUser(id) {
+            const response = await apiRequest('users', 'PUT', { id: id, status: 'approved' });
+            if (response.success) {
+                showMessageBox(`User approved successfully.`);
+                await fetchPendingUsers();
+            } else {
+                showMessageBox(`Failed to approve user: ${response.message}`);
+            }
+        }
+
+        async function rejectUser(id) {
+            const response = await apiRequest('users', 'PUT', { id: id, status: 'rejected' });
+            if (response.success) {
+                showMessageBox(`User rejected successfully.`);
+                await fetchPendingUsers();
+            } else {
+                showMessageBox(`Failed to reject user: ${response.message}`);
+            }
+        }
+
+        // --- Projects Table Functions ---
+        async function fetchProjects() {
+            const response = await apiRequest('projects', 'GET');
+            if (response.success) {
+                renderProjectsTable(response.data);
+            } else {
+                projectsTableBody.innerHTML = `<tr><td colspan="10" class="px-6 py-4 text-center text-red-500">Failed to load project data: ${response.message}</td></tr>`;
+            }
+        }
+
+        function renderProjectsTable(projects) {
+            projectsTableBody.innerHTML = '';
+            if (projects.length === 0) {
+                projectsTableBody.innerHTML = `<tr><td colspan="10" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">No project data available.</td></tr>`;
+                return;
+            }
+
+            projects.forEach(project => {
+                const newRow = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 border border-gray-300">${project.title}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.researcher_name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.faculty}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.partners}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.collaborators}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.grant_amount}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.status}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${project.location}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 border border-gray-300">${project.expected_outputs}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium border border-gray-300">
+                            <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full shadow-md transition duration-300">VIEW</button>
+                        </td>
+                    </tr>
+                `;
+                projectsTableBody.insertAdjacentHTML('beforeend', newRow);
+            });
+        }
+
+        // --- New Project Addition Function ---
+        async function handleAddProject(event) {
+            event.preventDefault(); // Prevent default form submission
+
+            const projectTitle = document.getElementById('project-title').value.trim();
+            const researcherName = document.getElementById('researcher-name').value.trim();
+            const faculty = document.getElementById('faculty').value.trim();
+            const partners = document.getElementById('partners').value.trim();
+            const collaborators = document.getElementById('collaborators').value.trim();
+            const grantAmount = document.getElementById('grant-amount').value.trim();
+            const projectStatus = document.getElementById('project-status').value.trim();
+            const projectLocation = document.getElementById('project-location').value.trim();
+            const expectedOutputs = document.getElementById('expected-outputs').value.trim();
+
+            // Basic validation
+            if (!projectTitle || !researcherName || !faculty || !grantAmount || !projectStatus || !projectLocation || !expectedOutputs) {
+                showMessageBox('Please fill in all required project fields (Title, Researcher, Faculty, Grant, Status, Location, Outputs).');
+                return;
+            }
+
+            const newProject = {
+                title: projectTitle,
+                researcher_name: researcherName,
+                faculty: faculty,
+                partners: partners, // Can be empty
+                collaborators: collaborators, // Can be empty
+                grant_amount: parseFloat(grantAmount), // Convert to number
+                status: projectStatus,
+                location: projectLocation,
+                expected_outputs: expectedOutputs
+            };
+
+            const response = await apiRequest('projects', 'POST', newProject);
+
+            if (response.success) {
+                showMessageBox('Project added successfully!');
+                // Clear the form fields
+                document.getElementById('project-addition-form').reset();
+                // Optionally, refresh project highlights on the home tab if it's currently visible
+                if (!document.getElementById('admin-home-content').classList.contains('hidden')) {
+                    await fetchAndRenderProjectHighlights();
+                }
+            } else {
+                showMessageBox(`Failed to add project: ${response.message}`);
+            }
+        }
+
+
+        // --- Milestones Functions (Admin View) ---
+
+        async function fetchMilestones() {
+            const response = await apiRequest('milestones', 'GET');
+            if (response.success) {
+                renderMilestones(response.data);
+            } else {
+                milestonesTableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-red-500">Failed to load milestones: ${response.message}</td></tr>`;
+            }
+        }
+
+        async function addMilestone() {
+            const title = milestoneTitleInput.value.trim();
+            const date = milestoneDateInput.value; // YYYY-MM-DD format
+            const description = milestoneDescriptionInput.value.trim();
+
+            if (!title || !date || !description) {
+                showMessageBox("Please fill in all milestone fields.");
+                return;
+            }
+
+            const newMilestone = { title, date, description };
+            const response = await apiRequest('milestones', 'POST', newMilestone);
+
+            if (response.success) {
+                showMessageBox("Milestone added successfully!");
+                milestoneTitleInput.value = '';
+                milestoneDateInput.value = '';
+                milestoneDescriptionInput.value = '';
+                await fetchMilestones(); // Re-fetch and render for admin view
+                await fetchAndRenderPublicMilestones(); // Re-fetch and render for public view
+            } else {
+                showMessageBox(`Failed to add milestone: ${response.message}`);
+            }
+        }
+
+        function renderMilestones(milestonesData) {
+            milestonesTableBody.innerHTML = ''; // Clear existing rows
+
+            if (milestonesData.length === 0) {
+                milestonesTableBody.innerHTML = `<tr><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" colspan="4">No milestones added yet.</td></tr>`;
+                return;
+            }
+
+            milestonesData.sort((a, b) => new Date(a.date) - new Date(b.date)); // Sort by date
+
+            milestonesData.forEach((milestone) => {
+                const row = document.createElement('tr');
+                row.dataset.id = milestone.id; // Store unique ID
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">${milestone.title}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${milestone.date}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500 border border-gray-300">${milestone.description}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium border border-gray-300 space-x-2">
+                        <button class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="editMilestonePrompt('${milestone.id}', '${milestone.title}', '${milestone.date}', '${milestone.description.replace(/'/g, "\\'")}')">Edit</button>
+                        <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-full shadow-md transition duration-300" onclick="deleteMilestone(${milestone.id})">Delete</button>
+                    </td>
+                `;
+                milestonesTableBody.appendChild(row);
+            });
+        }
+
+        async function editMilestonePrompt(id, currentTitle, currentDate, currentDescription) {
+            const newTitle = prompt("Edit Title:", currentTitle);
+            if (newTitle === null) return; // User cancelled
+
+            const newDate = prompt("Edit Date (YYYY-MM-DD):", currentDate);
+            if (newDate === null) return;
+
+            const newDescription = prompt("Edit Description:", currentDescription);
+            if (newDescription === null) return;
+
+            if (!newTitle.trim() || !newDate.trim() || !newDescription.trim()) {
+                showMessageBox("All fields are required for editing a milestone.");
+                return;
+            }
+
+            const updatedMilestone = {
+                id: parseInt(id),
+                title: newTitle.trim(),
+                date: newDate.trim(),
+                description: newDescription.trim()
+            };
+
+            const response = await apiRequest('milestones', 'PUT', updatedMilestone);
+            if (response.success) {
+                showMessageBox("Milestone updated successfully!");
+                await fetchMilestones(); // Re-fetch and render for admin view
+                await fetchAndRenderPublicMilestones(); // Re-fetch and render for public view
+            } else {
+                showMessageBox(`Failed to update milestone: ${response.message}`);
+            }
+        }
+
+        async function deleteMilestone(id) {
+            showMessageBoxConfirm("Are you sure you want to delete this milestone?", async () => {
+                const response = await apiRequest(`milestones&id=${id}`, 'DELETE');
+                if (response.success) {
+                    showMessageBox("Milestone deleted successfully!");
+                    await fetchMilestones(); // Re-fetch and render for admin view
+                    await fetchAndRenderPublicMilestones(); // Re-fetch and render for public view
+                } else {
+                    showMessageBox(`Failed to delete milestone: ${response.message}`);
+                }
+            });
+        }
+
+        // --- Public Milestones Table Functions (NEW) ---
+        async function fetchAndRenderPublicMilestones() {
+            publicMilestonesTableBody.innerHTML = `<tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">Loading milestones...</td></tr>`;
+            const response = await apiRequest('milestones', 'GET');
+            if (response.success) {
+                renderPublicMilestones(response.data);
+            } else {
+                publicMilestonesTableBody.innerHTML = `<tr><td colspan="3" class="px-6 py-4 text-center text-red-500">Failed to load milestones: ${response.message}</td></tr>`;
+            }
+        }
+
+        function renderPublicMilestones(milestonesData) {
+            publicMilestonesTableBody.innerHTML = ''; // Clear existing rows
+
+            if (milestonesData.length === 0) {
+                publicMilestonesTableBody.innerHTML = `<tr><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" colspan="3">No milestones added yet.</td></tr>`;
+                return;
+            }
+
+            milestonesData.sort((a, b) => new Date(a.date) - new Date(b.date)); // Sort by date
+
+            milestonesData.forEach((milestone) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border border-gray-300">${milestone.title}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border border-gray-300">${milestone.date}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500 border border-gray-300">${milestone.description}</td>
+                `;
+                publicMilestonesTableBody.appendChild(row);
+            });
+        }
+
+
+        // --- Admin Home Metrics Functions ---
+
+        async function fetchAndRenderMetrics() {
+            const response = await apiRequest('farmers', 'GET');
+            if (response.success) {
+                allFarmersData = response.data; // Store for navigation
+                updateMetricsDisplay(allFarmersData); // For admin home tab
+            } else {
+                console.error("Failed to fetch farmer data for metrics:", response.message);
+                totalFarmersCount.textContent = 'Error';
+            }
+        }
+
+        // NEW: Function to fetch and render metrics for the public milestones view
+        async function fetchAndRenderPublicMilestonesMetrics() {
+            const response = await apiRequest('farmers', 'GET');
+            if (response.success) {
+                const farmers = response.data;
+                allFarmersData = farmers; // Ensure allFarmersData is updated for public charts
+                updatePublicMetricsDisplay(farmers);
+                renderTotalFarmerCurveChart(); // Render the new total farmer curve chart
+                renderPublicAgeDistributionChart(); // NEW
+                renderPublicGenderDistributionChart(); // NEW
+                renderPublicFarmersByCountyChart(); // NEW
+                renderPublicFarmersByWardChart(); // NEW
+            } else {
+                console.error("Failed to fetch farmer data for public milestones metrics:", response.message);
+                totalFarmersCountPublic.textContent = 'Error';
+                maleFemaleRatioPublic.textContent = 'Error';
+                publicGroupName.textContent = 'N/A'; // Reset if error
+                publicGroupPercentage.textContent = '0% (0)'; // Reset if error
+            }
+        }
+
+        function updateMetricsDisplay(farmers) {
+            totalFarmersCount.textContent = farmers.length;
+
+            // Age Distribution
+            let below35Count = 0;
+            let above35Count = 0;
+            farmers.forEach(f => {
+                if (f.age_group === 'Below 35') below35Count++;
+                else if (f.age_group === 'Above 35') above35Count++;
+            });
+            const total = farmers.length;
+            const percentBelow35 = total > 0 ? ((below35Count / total) * 100).toFixed(1) : 0;
+            const percentAbove35 = total > 0 ? ((above35Count / total) * 100).toFixed(1) : 0;
+            ageBelow35.textContent = `${percentBelow35}% (${below35Count})`;
+            ageAbove35.textContent = `${percentAbove35}% (${above35Count})`;
+
+            // Gender Distribution
+            let maleCount = 0;
+            let femaleCount = 0;
+            let otherCount = 0;
+            farmers.forEach(f => {
+                if (f.gender === 'Male') maleCount++;
+                else if (f.gender === 'Female') femaleCount++;
+                else if (f.gender === 'Other') otherCount++;
+            });
+            const percentMale = total > 0 ? ((maleCount / total) * 100).toFixed(1) : 0;
+            const percentFemale = total > 0 ? ((femaleCount / total) * 100).toFixed(1) : 0;
+            const percentOther = total > 0 ? ((otherCount / total) * 100).toFixed(1) : 0;
+            genderMale.textContent = `${percentMale}% (${maleCount})`;
+            genderFemale.textContent = `${percentFemale}% (${femaleCount})`;
+            genderOther.textContent = `${percentOther}% (${otherCount})`;
+
+            // Male:Female Ratio
+            maleFemaleRatio.textContent = `${maleCount}:${femaleCount}`;
+
+            // Farmers by County, Ward, Group (Dynamic Navigation)
+            countyDistribution = {};
+            groupDistribution = {};
+            wardDistribution = {};
+            farmers.forEach(f => {
+                if (f.county) countyDistribution[f.county] = (countyDistribution[f.county] || 0) + 1;
+                if (f.farmer_group_name) groupDistribution[f.farmer_group_name] = (groupDistribution[f.farmer_group_name] || 0) + 1;
+                if (f.ward) wardDistribution[f.ward] = (wardDistribution[f.ward] || 0) + 1;
+            });
+
+            // Convert objects to arrays of [name, count] for easier navigation
+            countyDistribution = Object.entries(countyDistribution).sort((a, b) => b[1] - a[1]);
+            groupDistribution = Object.entries(groupDistribution).sort((a, b) => b[1] - a[1]);
+            wardDistribution = Object.entries(wardDistribution).sort((a, b) => b[1] - a[1]);
+
+            // Initialize current indices
+            currentCountyIndex = 0;
+            currentGroupIndex = 0;
+            currentWardIndex = 0;
+
+            updateCountyDisplay();
+            updateGroupDisplay();
+            updateWardDisplay();
+        }
+
+        // NEW: Function to update metrics display for the public milestones view
+        function updatePublicMetricsDisplay(farmers) {
+            totalFarmersCountPublic.textContent = farmers.length;
+
+            let maleCount = 0;
+            let femaleCount = 0;
+            farmers.forEach(f => {
+                if (f.gender === 'Male') maleCount++;
+                else if (f.gender === 'Female') femaleCount++;
+            });
+            maleFemaleRatioPublic.textContent = `${maleCount}:${femaleCount}`;
+
+            let groupData = {};
+            farmers.forEach(f => {
+                if (f.farmer_group_name) groupData[f.farmer_group_name] = (groupData[f.farmer_group_name] || 0) + 1;
+            });
+
+            publicGroupDistribution = Object.entries(groupData).sort((a, b) => b[1] - a[1]);
+            currentPublicGroupIndex = 0; // Reset index when data is updated
+            updatePublicGroupDisplay();
+        }
+
+        // NEW: Function to update the displayed public group
+        function updatePublicGroupDisplay() {
+            if (publicGroupDistribution.length > 0) {
+                const [name, count] = publicGroupDistribution[currentPublicGroupIndex];
+                const totalFarmers = allFarmersData.length;
+                const percentage = totalFarmers > 0 ? ((count / totalFarmers) * 100).toFixed(1) : 0;
+                publicGroupName.textContent = name;
+                publicGroupPercentage.textContent = `${percentage}% (${count})`;
+            } else {
+                publicGroupName.textContent = 'N/A';
+                publicGroupPercentage.textContent = '0% (0)';
+            }
+        }
+
+        // NEW: Function to navigate through public groups
+        function navigatePublicGroup(direction) {
+            if (publicGroupDistribution.length === 0) return;
+            currentPublicGroupIndex = (currentPublicGroupIndex + direction + publicGroupDistribution.length) % publicGroupDistribution.length;
+            updatePublicGroupDisplay();
+        }
+
+
+        function updateCountyDisplay() {
+            if (countyDistribution.length > 0) {
+                const [name, count] = countyDistribution[currentCountyIndex];
+                countyName.textContent = name;
+                countyCount.textContent = count;
+            } else {
+                countyName.textContent = 'N/A';
+                countyCount.textContent = '0';
+            }
+        }
+
+        function navigateCounty(direction) {
+            if (countyDistribution.length === 0) return;
+            currentCountyIndex = (currentCountyIndex + direction + countyDistribution.length) % countyDistribution.length;
+            updateCountyDisplay();
+        }
+
+        function updateGroupDisplay() {
+            if (groupDistribution.length > 0) {
+                const [name, count] = groupDistribution[currentGroupIndex];
+                groupName.textContent = name;
+                groupCount.textContent = count;
+            } else {
+                groupName.textContent = 'N/A';
+                groupCount.textContent = '0';
+            }
+        }
+
+        function navigateGroup(direction) {
+            if (groupDistribution.length === 0) return;
+            currentGroupIndex = (currentGroupIndex + direction + groupDistribution.length) % groupDistribution.length;
+            updateGroupDisplay();
+        }
+
+        function updateWardDisplay() {
+            if (wardDistribution.length > 0) {
+                const [name, count] = wardDistribution[currentWardIndex];
+                wardName.textContent = name;
+                wardCount.textContent = count; 
+            } else {
+                wardName.textContent = 'N/A';
+                wardCount.textContent = '0';
+            }
+        }
+
+        function navigateWard(direction) {
+            if (wardDistribution.length === 0) return;
+            currentWardIndex = (currentWardIndex + direction + wardDistribution.length) % wardDistribution.length;
+            updateWardDisplay();
+        }
+
+        // --- New: Project Highlights for Home Tab ---
+        async function fetchAndRenderProjectHighlights() {
+            projectHighlightsContainer.innerHTML = '<p class="text-gray-500">Loading recent project highlights...</p>';
+            const response = await apiRequest('projects', 'GET');
+            if (response.success && response.data.length > 0) {
+                let highlightsHtml = '';
+                // Take up to 3 recent projects
+                const recentProjects = response.data.slice(0, 3); 
+                recentProjects.forEach(project => {
+                    highlightsHtml += `
+                        <div class="border border-gray-200 p-4 rounded-md shadow-sm bg-gray-50">
+                            <h4 class="text-lg font-semibold text-gray-700 mb-1">${project.title}</h4>
+                            <p class="text-sm text-gray-600">Expected Outputs: ${project.expected_outputs}</p>
+                            <p class="text-xs text-gray-500 mt-1">Status: ${project.status} | Researcher: ${project.researcher_name}</p>
+                        </div>
+                    `;
+                });
+                projectHighlightsContainer.innerHTML = highlightsHtml;
+            } else {
+                projectHighlightsContainer.innerHTML = '<p class="text-gray-500">No recent project highlights available.</p>';
+            }
+        }
+
+        // --- Data Visualization Chart Rendering Functions ---
+
+        /**
+         * Renders a bar chart for given data in a specified canvas.
+         * @param {string} canvasId - The ID of the canvas element for Chart.js.
+         * @param {Object} data - An object where keys are labels and values are counts.
+         * @param {string} title - The title of the chart.
+         * @param {boolean} isPercentage - Whether to display values as percentages.
+         * @param {number} total - The total count for percentage calculation (required if isPercentage is true).
+         * @returns {Chart} The new Chart.js instance.
+         */
+        function renderChart(canvasId, data, title, isPercentage = true, total = 0) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart instance if it exists
+            let chartInstance = Chart.getChart(canvasId);
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const labels = Object.keys(data);
+            const counts = Object.values(data);
+
+            const chartData = {
+                labels: labels,
+                datasets: [{
+                    label: title,
+                    data: counts,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.6)', // Red
+                        'rgba(54, 162, 235, 0.6)', // Blue
+                        'rgba(255, 206, 86, 0.6)', // Yellow
+                        'rgba(75, 192, 192, 0.6)', // Green
+                        'rgba(153, 102, 255, 0.6)', // Purple
+                        'rgba(255, 159, 64, 0.6)',  // Orange
+                        'rgba(199, 199, 199, 0.6)', // Grey
+                        'rgba(83, 102, 255, 0.6)',  // Indigo
+                        'rgba(201, 203, 207, 0.6)', // Light Grey
+                        'rgba(25, 135, 84, 0.6)'    // Dark Green
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(199, 199, 199, 1)',
+                        'rgba(83, 102, 255, 1)',
+                        'rgba(201, 203, 207, 1)',
+                        'rgba(25, 135, 84, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // Hide legend for simple bar charts
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (isPercentage && total > 0) {
+                                    const percentage = ((context.raw / total) * 100).toFixed(1);
+                                    label += `${percentage}% (${context.raw})`;
+                                } else {
+                                    label += context.raw;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: isPercentage ? 'Percentage / Count' : 'Count'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Category'
+                        }
+                    }
+                }
+            };
+
+            return new Chart(ctx, {
+                type: 'bar',
+                data: chartData,
+                options: chartOptions
+            });
+        }
+
+
+        // Functions for Admin Analytics tab charts (now using Chart.js)
+        function renderAdminAgeDistributionChart() {
+            const total = allFarmersData.length;
+            let ageData = {
+                'Below 35': 0,
+                'Above 35': 0
+            };
+            allFarmersData.forEach(f => {
+                if (f.age_group === 'Below 35') ageData['Below 35']++;
+                else if (f.age_group === 'Above 35') ageData['Above 35']++;
+            });
+            adminAgeChartInstance = renderChart('admin-age-distribution-chart', ageData, 'Age Distribution', true, total);
+        }
+
+        function renderAdminGenderDistributionChart() {
+            const total = allFarmersData.length;
+            let genderData = {
+                'Male': 0,
+                'Female': 0,
+                'Any other': 0
+            };
+            allFarmersData.forEach(f => {
+                if (f.gender === 'Male') genderData['Male']++;
+                else if (f.gender === 'Female') genderData['Female']++;
+                else if (f.gender === 'Other') genderData['Any other']++;
+            });
+            adminGenderChartInstance = renderChart('admin-gender-distribution-chart', genderData, 'Gender Distribution', true, total);
+        }
+
+        function renderAdminFarmersByCountyChart() {
+            const total = allFarmersData.length;
+            let countyData = {};
+            allFarmersData.forEach(f => {
+                if (f.county) countyData[f.county] = (countyData[f.county] || 0) + 1;
+            });
+            adminCountyChartInstance = renderChart('admin-farmers-by-county-chart', countyData, 'Farmers by County', true, total);
+        }
+
+        function renderAdminFarmersByWardChart() {
+            const total = allFarmersData.length;
+            let wardData = {};
+            allFarmersData.forEach(f => {
+                if (f.ward) wardData[f.ward] = (wardData[f.ward] || 0) + 1;
+            });
+            adminWardChartInstance = renderChart('admin-farmers-by-ward-chart', wardData, 'Farmers by Ward', true, total);
+        }
+
+        // NEW: Chart.js rendering function for the Total Farmer Curve
+        function renderTotalFarmerCurveChart() {
+            const ctx = document.getElementById('total-farmer-curve-chart').getContext('2d');
+
+            // Destroy existing chart instance if it exists
+            if (totalFarmerCurveChartInstance) {
+                totalFarmerCurveChartInstance.destroy();
+            }
+
+            // Group farmers by their creation date (assuming 'created_at' field exists)
+            // If 'created_at' is not available, you might need to mock it or use 'id' as a proxy.
+            const farmerCountsByDate = {};
+            // To make the curve meaningful, we need a 'created_at' date for each farmer.
+            // For demonstration, let's assign dummy dates if not present.
+            const today = new Date();
+            allFarmersData.forEach((farmer, index) => {
+                // Assign a date for demonstration purposes.
+                // In a real application, this would come from your backend.
+                const date = farmer.created_at ? new Date(farmer.created.at).toISOString().split('T')[0] : 
+                             new Date(today.setDate(today.getDate() - (allFarmersData.length - 1 - index))).toISOString().split('T')[0];
+                farmerCountsByDate[date] = (farmerCountsByDate[date] || 0) + 1;
+            });
+
+            // Sort dates and calculate cumulative sum
+            const sortedDates = Object.keys(farmerCountsByDate).sort();
+            const cumulativeCounts = [];
+            let currentCumulative = 0;
+            sortedDates.forEach(date => {
+                currentCumulative += farmerCountsByDate[date];
+                cumulativeCounts.push(currentCumulative);
+            });
+
+            totalFarmerCurveChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedDates,
+                    datasets: [{
+                        label: 'Total Farmers',
+                        data: cumulativeCounts,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1,
+                        fill: false,
+                        pointBackgroundColor: 'rgb(75, 192, 192)',
+                        pointBorderColor: 'rgb(75, 192, 192)',
+                        pointHoverBackgroundColor: 'rgb(255, 99, 132)',
+                        pointHoverBorderColor: 'rgb(255, 99, 132)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Farmers'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    }
+                }
+            });
+        }
+
+        // NEW: Public Milestones specific chart rendering functions (using Chart.js)
+        function renderPublicAgeDistributionChart() {
+            const total = allFarmersData.length;
+            let ageData = {
+                'Below 35': 0,
+                'Above 35': 0
+            };
+            allFarmersData.forEach(f => {
+                if (f.age_group === 'Below 35') ageData['Below 35']++;
+                else if (f.age_group === 'Above 35') ageData['Above 35']++;
+            });
+            publicAgeDistributionChartInstance = renderChart('public-age-distribution-chart', ageData, 'Age Distribution', true, total);
+        }
+
+        function renderPublicGenderDistributionChart() {
+            const total = allFarmersData.length;
+            let genderData = {
+                'Male': 0,
+                'Female': 0,
+                'Any other': 0
+            };
+            allFarmersData.forEach(f => {
+                if (f.gender === 'Male') genderData['Male']++;
+                else if (f.gender === 'Female') genderData['Female']++;
+                else if (f.gender === 'Other') genderData['Any other']++;
+            });
+            publicGenderDistributionChartInstance = renderChart('public-gender-distribution-chart', genderData, 'Gender Distribution', true, total);
+        }
+
+        function renderPublicFarmersByCountyChart() {
+            const total = allFarmersData.length;
+            let countyData = {};
+            allFarmersData.forEach(f => {
+                if (f.county) countyData[f.county] = (countyData[f.county] || 0) + 1;
+            });
+            publicFarmersByCountyChartInstance = renderChart('public-farmers-by-county-chart', countyData, 'Farmers by County', true, total);
+        }
+
+        function renderPublicFarmersByWardChart() {
+            const total = allFarmersData.length;
+            let wardData = {};
+            allFarmersData.forEach(f => {
+                if (f.ward) wardData[f.ward] = (wardData[f.ward] || 0) + 1;
+            });
+            publicFarmersByWardChartInstance = renderChart('public-farmers-by-ward-chart', wardData, 'Farmers by Ward', true, total);
+        }
+
+
+        // --- Download Data Functions ---
+        function downloadFarmerDataCsv() {
+            const table = document.getElementById('farmers-data-table-body');
+            if (!table) {
+                showMessageBox("Farmer data table not found.");
+                return;
+            }
+
+            let csv = [];
+            // Get table headers (excluding the 'Actions' column)
+            const headers = Array.from(document.querySelectorAll('#admin-farmer-data-content thead th'))
+                                .slice(0, -1) // Exclude the last header (Actions)
+                                .map(th => th.textContent.trim());
+            csv.push(headers.join(','));
+
+            // Get table rows
+            Array.from(table.rows).forEach(row => {
+                const rowData = Array.from(row.cells).slice(0, -1).map(cell => { // Exclude the last cell (Actions)
+                    let text = cell.textContent.trim();
+                    // Handle commas within cell data by enclosing in quotes
+                    if (text.includes(',')) {
+                        text = `"${text.replace(/"/g, '""')}"`; // Escape double quotes
+                    }
+                    return text;
+                }
+                );
+                csv.push(rowData.join(','));
+            });
+
+            const csvString = csv.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'farmer_data.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showMessageBox("Farmer data downloaded successfully!");
+        }
+
+        /**
+         * Downloads a comprehensive CSV report of all system data (farmers, projects, milestones, users).
+         */
+        async function downloadFullSystemReportCsv() {
+            showMessageBox("Generating full system report... This may take a moment.");
+
+            let csvContent = "";
+
+            // Helper to escape CSV values
+            const escapeCsv = (value) => {
+                if (value === null || value === undefined) return '';
+                let text = String(value).trim();
+                if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+                    text = `"${text.replace(/"/g, '""')}"`;
+                }
+                return text;
+            };
+
+            // --- Fetch and append Farmer Data ---
+            const farmersResponse = await apiRequest('farmers', 'GET');
+            if (farmersResponse.success && farmersResponse.data.length > 0) {
+                csvContent += "\"--- FARMER DATA ---\"\n";
+                csvContent += "ID,Name,County,Ward,Phone,Farmer Group Name,Email,Gender,Age Group\n";
+                farmersResponse.data.forEach(farmer => {
+                    csvContent += [
+                        escapeCsv(farmer.id),
+                        escapeCsv(farmer.name),
+                        escapeCsv(farmer.county),
+                        escapeCsv(farmer.ward),
+                        escapeCsv(farmer.phone),
+                        escapeCsv(farmer.farmer_group_name),
+                        escapeCsv(farmer.email),
+                        escapeCsv(farmer.gender),
+                        escapeCsv(farmer.age_group)
+                    ].join(',') + '\n';
+                });
+                csvContent += "\n"; // Add a blank line for separation
+            } else {
+                csvContent += "\"--- FARMER DATA (No data available) ---\"\n\n";
+            }
+
+            // --- Fetch and append Project Data ---
+            const projectsResponse = await apiRequest('projects', 'GET');
+            if (projectsResponse.success && projectsResponse.data.length > 0) {
+                csvContent += "\"--- PROJECT DATA ---\"\n";
+                csvContent += "Title,Researcher Name,Faculty,Partners,Collaborators,Grant Amount,Status,Location,Expected Outputs\n";
+                projectsResponse.data.forEach(project => {
+                    csvContent += [
+                        escapeCsv(project.title),
+                        escapeCsv(project.researcher_name),
+                        escapeCsv(project.faculty),
+                        escapeCsv(project.partners),
+                        escapeCsv(project.collaborators),
+                        escapeCsv(project.grant_amount),
+                        escapeCsv(project.status),
+                        escapeCsv(project.location),
+                        escapeCsv(project.expected_outputs)
+                    ].join(',') + '\n';
+                });
+                csvContent += "\n";
+            } else {
+                csvContent += "\"--- PROJECT DATA (No data available) ---\"\n\n";
+            }
+
+            // --- Fetch and append Milestone Data ---
+            const milestonesResponse = await apiRequest('milestones', 'GET');
+            if (milestonesResponse.success && milestonesResponse.data.length > 0) {
+                csvContent += "\"--- MILESTONE DATA ---\"\n";
+                csvContent += "ID,Title,Date,Description\n";
+                milestonesResponse.data.forEach(milestone => {
+                    csvContent += [
+                        escapeCsv(milestone.id),
+                        escapeCsv(milestone.title),
+                        escapeCsv(milestone.date),
+                        escapeCsv(milestone.description)
+                    ].join(',') + '\n';
+                });
+                csvContent += "\n";
+            } else {
+                csvContent += "\"--- MILESTONE DATA (No data available) ---\"\n\n";
+            }
+
+            // --- Fetch and append User Data ---
+            // Note: We are fetching all users, but only including non-sensitive data
+            const usersResponse = await apiRequest('users', 'GET');
+            if (usersResponse.success && usersResponse.data.length > 0) {
+                csvContent += "\"--- USER DATA ---\"\n";
+                csvContent += "ID,First Name,Other Names,Email,Phone Number,Usertype,Status\n";
+                usersResponse.data.forEach(user => {
+                    csvContent += [
+                        escapeCsv(user.id),
+                        escapeCsv(user.first_name),
+                        escapeCsv(user.other_names),
+                        escapeCsv(user.email),
+                        escapeCsv(user.phone_number),
+                        escapeCsv(user.usertype),
+                        escapeCsv(user.status)
+                    ].join(',') + '\n';
+                });
+                csvContent += "\n";
+            } else {
+                csvContent += "\"--- USER DATA (No data available) ---\"\n\n";
+            }
+
+            // Create and download the CSV file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'full_system_report.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showMessageBox("Full system report downloaded successfully!");
+        }
+
+
+        // --- General Utility Functions ---
+        function showMessageBox(message) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: white;
+                padding: 2rem;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                z-index: 1000;
+                max-width: 90%;
+                text-align: center;
+            `;
+            modal.innerHTML = `
+                <p class="text-gray-800 mb-4">${message}</p>
+                <button onclick="this.parentNode.remove()" class="px-4 py-2 bg-blue-500 text-white rounded-md">OK</button>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showMessageBoxConfirm(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: white;
+                padding: 2rem;
+                border-radius: 0.5rem;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                z-index: 1000;
+                max-width: 90%;
+                text-align: center;
+            `;
+            modal.innerHTML = `
+                <p class="text-gray-800 mb-4">${message}</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="this.parentNode.parentNode.remove(); onConfirm();" class="px-4 py-2 bg-green-500 text-white rounded-md">Yes</button>
+                    <button onclick="this.parentNode.parentNode.remove()" class="px-4 py-2 bg-red-500 text-white rounded-md">No</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Clear preview when user starts typing in the textarea
+        csvTextarea.addEventListener('input', () => {
+            csvPreviewTableBody.innerHTML = '';
+            csvPreviewArea.classList.add('hidden');
+            csvStatusMessage.textContent = 'Please paste CSV data to preview.';
+            csvStatusMessage.classList.remove('text-green-500');
+            csvStatusMessage.classList.add('text-red-500');
+        });
+
+        // Initial setup for image carousels on DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // The initial call to showMainContent() will handle setting up the home carousel
+            // The login carousel will be set up when showLoginForm() is called.
+        });
+    </script>
+
+</body>
+</html>
